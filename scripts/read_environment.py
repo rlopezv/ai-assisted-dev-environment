@@ -26,7 +26,10 @@ def get_nested(data: dict[str, Any], dotted: str, default: Any = "") -> Any:
 
 
 def shell_escape(value: Any) -> str:
-    text = str(value)
+    if isinstance(value, bool):
+        text = "true" if value else "false"
+    else:
+        text = str(value)
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
@@ -43,6 +46,7 @@ def main() -> None:
         mappings = {
             "ENV_ID": get_nested(data, "id"),
             "ENV_DISPLAY_NAME": get_nested(data, "display_name"),
+            "ENV_DESCRIPTION": get_nested(data, "description", ""),
             "PYTHON_VERSION": get_nested(
                 data, "runtime.development.python.version", "3.10+"
             ),
@@ -65,12 +69,23 @@ def main() -> None:
                 data, "docker.containers.ollama.image", "ollama/ollama:latest"
             ),
             "OLLAMA_PORT": get_nested(data, "docker.containers.ollama.port", 11434),
+            "DOCKER_REQUIRED": get_nested(data, "docker.required", True),
+            "DOCKER_WSL_INTEGRATION": get_nested(
+                data, "docker.integration.with_wsl", False
+            ),
             "WORKSPACE_LOCATION": get_nested(data, "workspace.location", "~/workspace"),
             "EDITOR_PRIMARY": get_nested(data, "editor.primary", "vscode"),
             "EDITOR_MODE": get_nested(data, "editor.mode", "remote-wsl"),
+            "SHELL_DEFAULT": get_nested(data, "shell.default", "bash"),
             "POLICY_ENFORCE_WSL": get_nested(data, "policies.enforce_wsl_usage", True),
+            "POLICY_PREFER_LINUX_FILESYSTEM_WORKSPACE": get_nested(
+                data, "policies.prefer_linux_filesystem_workspace", True
+            ),
             "POLICY_KEEP_LLM_RUNTIME_ISOLATED": get_nested(
                 data, "policies.keep_llm_runtime_isolated", True
+            ),
+            "POLICY_FORBID_NATIVE_WINDOWS_EXECUTION_FOR_CLI_AGENTS": get_nested(
+                data, "policies.forbid_native_windows_execution_for_cli_agents", True
             ),
         }
 
@@ -80,11 +95,31 @@ def main() -> None:
         else:
             mappings["APT_PACKAGES"] = ""
 
+        optional_deps = get_nested(data, "system_dependencies.optional", [])
+        if isinstance(optional_deps, list):
+            mappings["APT_OPTIONAL_PACKAGES"] = " ".join(str(x) for x in optional_deps)
+        else:
+            mappings["APT_OPTIONAL_PACKAGES"] = ""
+
         editor_extensions = get_nested(data, "editor.extensions", [])
         if isinstance(editor_extensions, list):
             mappings["EDITOR_EXTENSIONS"] = " ".join(str(x) for x in editor_extensions)
         else:
             mappings["EDITOR_EXTENSIONS"] = ""
+
+        cli_tools_required = get_nested(data, "cli_tools.required", [])
+        if isinstance(cli_tools_required, list):
+            mappings["CLI_TOOLS_REQUIRED"] = " ".join(
+                str(x) for x in cli_tools_required
+            )
+        else:
+            mappings["CLI_TOOLS_REQUIRED"] = ""
+
+        validation_checks = get_nested(data, "validation.checks", [])
+        if isinstance(validation_checks, list):
+            mappings["VALIDATION_CHECKS"] = " ".join(str(x) for x in validation_checks)
+        else:
+            mappings["VALIDATION_CHECKS"] = ""
 
         for key, value in mappings.items():
             print(f"export {key}={shell_escape(value)}")

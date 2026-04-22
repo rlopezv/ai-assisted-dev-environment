@@ -2,93 +2,20 @@
 from __future__ import annotations
 
 import argparse
-import json
+from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
-import yaml
 from jinja2 import Environment, FileSystemLoader
+from lib.composition import load_yaml, normalize_composition
 
-
-def load_yaml(path: Path) -> dict[str, Any]:
-    if not path.exists():
-        raise FileNotFoundError(f"YAML file not found: {path}")
-    with path.open("r", encoding="utf-8") as f:
-        data = yaml.safe_load(f) or {}
-    if not isinstance(data, dict):
-        raise ValueError(f"Expected YAML object in {path}")
-    return data
-
-
-def deep_merge(base: Any, override: Any) -> Any:
-    """
-    Minimal merge strategy:
-    - dict + dict => recursive merge
-    - list + list => concatenation with dedup preserving order
-    - otherwise override wins
-    """
-    if isinstance(base, dict) and isinstance(override, dict):
-        result = dict(base)
-        for key, value in override.items():
-            if key in result:
-                result[key] = deep_merge(result[key], value)
-            else:
-                result[key] = value
-        return result
-
-    if isinstance(base, list) and isinstance(override, list):
-        result = []
-        seen = set()
-        for item in base + override:
-            marker = json.dumps(item, sort_keys=True, ensure_ascii=False) if isinstance(item, (dict, list)) else repr(item)
-            if marker not in seen:
-                seen.add(marker)
-                result.append(item)
-        return result
-
-    return override
-
-
-def resolve_component(repo_root: Path, folder: str, name: str, filename: str) -> dict[str, Any]:
-    path = repo_root / folder / name / filename
-    data = load_yaml(path)
-    data["_meta"] = {
-        "name": name,
-        "path": str(path.relative_to(repo_root)),
-        "type": folder.rstrip("s"),
-    }
-    return data
-
-
-def normalize_composition(repo_root: Path, composition_path: Path) -> dict[str, Any]:
-    composition = load_yaml(composition_path)
-
-    required = ["profile", "context", "environment"]
-    missing = [k for k in required if k not in composition]
-    if missing:
-        raise ValueError(f"Missing keys in composition: {missing}")
-
-    merged: dict[str, Any] = {}
-
-    if "stack" in composition:
-        stack = resolve_component(repo_root, "stacks", composition["stack"], "stack.yaml")
-        merged = deep_merge(merged, stack)
-
-    if "policy" in composition:
-        policy = resolve_component(repo_root, "policies", composition["policy"], "policy.yaml")
-        merged = deep_merge(merged, policy)
-
-    environment = resolve_component(repo_root, "environments", composition["environment"], "environment.yaml")
-    merged = deep_merge(merged, environment)
-
-    profile = resolve_component(repo_root, "profiles", composition["profile"], "profile.yaml")
-    merged = deep_merge(merged, profile)
-
-    context = resolve_component(repo_root, "contexts", composition["context"], "project-context.yaml")
-    merged = deep_merge(merged, context)
-
-    merged = deep_merge(merged, {"composition": composition})
-    return merged
+OUTPUT_TEMPLATE_MAP: dict[str, str] = {
+    ".vscode/settings.json": "vscode/settings.json.j2",
+    ".vscode/extensions.json": "vscode/extensions.json.j2",
+    ".github/copilot-instructions.md": "copilot/copilot-instructions.md.j2",
+    ".claude/CLAUDE.md": "claude/CLAUDE.md.j2",
+    ".codex/config.toml": "codex/config.toml.j2",
+}
 
 
 def ensure_parent(path: Path) -> None:
@@ -107,6 +34,58 @@ def render_template(
     output_path.write_text(rendered.strip() + "\n", encoding="utf-8")
 
 
+def load_generation_model(repo_root: Path, input_path: Path) -> dict[str, Any]:
+    """
+    Accept either:
+    - a high-level composition.yaml
+    - a resolved-environment.yaml produced by resolve_composition.py
+    """
+    raw = load_yaml(input_path)
+
+    if "_composition" in raw:
+        return raw
+
+    if all(key in raw for key in ("profile", "context", "environment")):
+        return normalize_composition(repo_root, input_path)
+
+    raise ValueError(
+        f"Input file {input_path} is neither a composition.yaml nor a resolved-environment.yaml"
+    )
+
+
+def get_composition_metadata(model: dict[str, Any]) -> dict[str, Any]:
+    composition = model.get("composition")
+    if isinstance(composition, dict):
+        return composition
+
+    resolved_composition = model.get("_composition")
+    if isinstance(resolved_composition, dict):
+        return resolved_composition
+
+    return {}
+
+
+def get_requested_outputs(model: dict[str, Any]) -> list[str]:
+    composition = get_composition_metadata(model)
+    outputs = composition.get("outputs", [])
+
+    if not outputs:
+        return list(OUTPUT_TEMPLATE_MAP.keys())
+
+    if not isinstance(outputs, Iterable) or isinstance(outputs, (str, bytes)):
+        raise ValueError("'composition.outputs' must be a list of output paths")
+
+    normalized: list[str] = []
+    for item in outputs:
+        if not isinstance(item, str):
+            raise ValueError("'composition.outputs' must contain only strings")
+        if item not in OUTPUT_TEMPLATE_MAP:
+            valid = ", ".join(sorted(OUTPUT_TEMPLATE_MAP.keys()))
+            raise ValueError(f"Unsupported output '{item}'. Supported outputs: {valid}")
+        normalized.append(item)
+    return normalized
+
+
 def build_template_context(model: dict[str, Any]) -> dict[str, Any]:
     vscode = model.get("vscode", {})
     agents = model.get("agents", {})
@@ -116,6 +95,7 @@ def build_template_context(model: dict[str, Any]) -> dict[str, Any]:
     copilot = agents.get("copilot", {})
     claude = agents.get("claude_code", {})
     codex = agents.get("codex_cli", {})
+    composition = get_composition_metadata(model)
 
     return {
         "model": model,
@@ -134,21 +114,27 @@ def build_template_context(model: dict[str, Any]) -> dict[str, Any]:
         "tools": model.get("tools", {}),
         "policies": model.get("policies", {}),
         "tasks": model.get("tasks", {}),
+        "composition": composition,
     }
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--repo-root", required=True)
-    parser.add_argument("--composition", required=True)
+    parser.add_argument(
+        "--composition",
+        required=True,
+        help="Path to composition.yaml or resolved-environment.yaml",
+    )
     parser.add_argument("--output-dir", required=True)
     args = parser.parse_args()
 
     repo_root = Path(args.repo_root).resolve()
-    composition_path = Path(args.composition).resolve()
+    input_path = Path(args.composition).resolve()
     output_dir = Path(args.output_dir).resolve()
 
-    model = normalize_composition(repo_root, composition_path)
+    model = load_generation_model(repo_root, input_path)
+    requested_outputs = get_requested_outputs(model)
     ctx = build_template_context(model)
 
     template_root = repo_root / "templates"
@@ -158,36 +144,14 @@ def main() -> None:
         lstrip_blocks=True,
     )
 
-    render_template(
-        env,
-        "vscode/settings.json.j2",
-        output_dir / ".vscode/settings.json",
-        ctx,
-    )
-    render_template(
-        env,
-        "vscode/extensions.json.j2",
-        output_dir / ".vscode/extensions.json",
-        ctx,
-    )
-    render_template(
-        env,
-        "copilot/copilot-instructions.md.j2",
-        output_dir / ".github/copilot-instructions.md",
-        ctx,
-    )
-    render_template(
-        env,
-        "claude/CLAUDE.md.j2",
-        output_dir / ".claude/CLAUDE.md",
-        ctx,
-    )
-    render_template(
-        env,
-        "codex/config.toml.j2",
-        output_dir / ".codex/config.toml",
-        ctx,
-    )
+    for output_path_str in requested_outputs:
+        template_name = OUTPUT_TEMPLATE_MAP[output_path_str]
+        render_template(
+            env,
+            template_name,
+            output_dir / output_path_str,
+            ctx,
+        )
 
     print(f"Generated environment at: {output_dir}")
 

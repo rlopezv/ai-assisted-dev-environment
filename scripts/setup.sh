@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# setup.sh — Bootstrap del entorno AI Assisted en WSL usando environment.yaml
+# setup.sh — Bootstrap del entorno AI Assisted en WSL usando environment.yaml o composition.yaml
 set -euo pipefail
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -13,8 +13,10 @@ print_info() { echo -e "${BLUE}→${NC} $1"; }
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 INSTALL_DIR="${SCRIPT_DIR}/install"
-DEFAULT_ENV_FILE="${REPO_ROOT}/environments/local-dev-wsl-ollama-docker/environment.yaml"
-ENV_FILE="${1:-${DEFAULT_ENV_FILE}}"
+
+DEFAULT_INPUT="${REPO_ROOT}/environments/local-dev-wsl-ollama-docker/environment.yaml"
+INPUT_FILE="${1:-${DEFAULT_INPUT}}"
+RESOLVED_ENV_FILE="${REPO_ROOT}/.generated/resolved-environment.yaml"
 
 echo ""
 echo -e "${CYAN}╔══════════════════════════════════════════════════════╗${NC}"
@@ -23,19 +25,40 @@ echo -e "${CYAN}║     WSL · Docker · Ollama · Claude · Codex          ║$
 echo -e "${CYAN}╚══════════════════════════════════════════════════════╝${NC}"
 echo ""
 
-if [ ! -f "${ENV_FILE}" ]; then
-  print_err "No se encontró environment.yaml: ${ENV_FILE}"
-  exit 1
-fi
-
 if ! command -v python3 >/dev/null 2>&1; then
-  print_err "python3 es necesario para leer ${ENV_FILE}"
+  print_err "python3 es necesario para leer YAML"
   exit 1
 fi
 
 if ! grep -qi microsoft /proc/version 2>/dev/null && [[ -z "${WSL_DISTRO_NAME:-}" ]]; then
   print_err "Este setup está pensado para ejecutarse dentro de WSL"
   exit 1
+fi
+
+if [ ! -f "${INPUT_FILE}" ]; then
+  print_err "No se encontró el fichero de entrada: ${INPUT_FILE}"
+  exit 1
+fi
+
+case "${INPUT_FILE}" in
+  *.yaml|*.yml) ;;
+  *)
+    print_err "El fichero de entrada debe ser YAML"
+    exit 1
+    ;;
+esac
+
+if [[ "${INPUT_FILE}" == *"/compositions/"* ]] || [[ "$(basename "${INPUT_FILE}")" == *composition*.yaml ]]; then
+  print_info "Resolviendo composition.yaml..."
+  mkdir -p "${REPO_ROOT}/.generated"
+  python3 "${SCRIPT_DIR}/resolve_composition.py" \
+    --repo-root "${REPO_ROOT}" \
+    --composition "${INPUT_FILE}" \
+    --output "${RESOLVED_ENV_FILE}" >/dev/null
+  ENV_FILE="${RESOLVED_ENV_FILE}"
+  print_ok "Composition resuelta en ${ENV_FILE}"
+else
+  ENV_FILE="${INPUT_FILE}"
 fi
 
 eval "$("${SCRIPT_DIR}/read_environment.py" --file "${ENV_FILE}" --export)"
@@ -94,7 +117,7 @@ SETUP_COPILOT=false; SETUP_CLAUDE=false; SETUP_CODEX=false
 [[ "$TOOLS" == *"2"* ]] && SETUP_CLAUDE=true
 [[ "$TOOLS" == *"3"* ]] && SETUP_CODEX=true
 
-echo -e "${CYAN}¿Instalar dependencias base de WSL definidas en environment.yaml? (Y/n)${NC}"
+echo -e "${CYAN}¿Instalar dependencias base de WSL definidas en environment/composition? (Y/n)${NC}"
 read -r INSTALL_WSL_BASE
 INSTALL_WSL_BASE="${INSTALL_WSL_BASE:-Y}"
 
@@ -125,6 +148,11 @@ if [[ "$INSTALL_VSCODE" =~ ^[Yy]$ ]]; then
   echo ""
 fi
 
+if [[ "$SETUP_COPILOT" = true ]]; then
+  print_info "Copilot se configura desde VS Code con las extensiones instaladas"
+  echo ""
+fi
+
 if [[ "$SETUP_CLAUDE" = true ]]; then
   echo -e "${CYAN}Configurando Claude CLI...${NC}"
   "${INSTALL_DIR}/install-claude.sh"
@@ -137,7 +165,7 @@ if [[ "$SETUP_CODEX" = true ]]; then
   echo ""
 fi
 
-echo -e "${CYAN}¿Configurar Ollama en Docker usando environment.yaml? (y/N)${NC}"
+echo -e "${CYAN}¿Configurar Ollama en Docker usando environment/composition? (y/N)${NC}"
 read -r USE_OLLAMA
 if [[ "$USE_OLLAMA" =~ ^[Yy]$ ]]; then
   export OLLAMA_MODEL OLLAMA_PORT OLLAMA_VOLUME OLLAMA_CONTAINER OLLAMA_IMAGE OLLAMA_ENDPOINT

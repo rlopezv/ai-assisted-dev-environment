@@ -57,6 +57,7 @@ docker:
     with_wsl: true
   containers:
     ollama:
+      name: ollama
       image: ollama/ollama:latest
       port: 11434
       volume: ollama-data

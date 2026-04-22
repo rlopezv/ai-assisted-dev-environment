@@ -1,0 +1,93 @@
+# ==========================================
+# Python (scripts, generators)
+# ==========================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ==========================================
+# Virtual environments
+# ==========================================
+.venv/
+venv/
+env/
+
+# ==========================================
+# Environment / secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Generated outputs (CRÍTICO en este repo)
+# ==========================================
+generated/
+.generated/
+output/
+dist/
+build/
+
+# Si en el futuro generas dentro de proyectos externos, esto sigue siendo seguro
+
+# ==========================================
+# Local runtime / LLM / data
+# ==========================================
+ollama-data/
+*.sqlite
+*.db
+*.db-shm
+*.db-wal
+
+# ==========================================
+# Logs / temp
+# ==========================================
+*.log
+.tmp/
+.cache/
+
+# ==========================================
+# OS
+# ==========================================
+.DS_Store
+Thumbs.db
+
+# ==========================================
+# VS Code (controlado)
+# ==========================================
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# ==========================================
+# IntelliJ / JetBrains
+# ==========================================
+.idea/
+
+# ==========================================
+# Node (por Codex CLI o tooling auxiliar)
+# ==========================================
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# ==========================================
+# CLI tools local config (si aparecen)
+# ==========================================
+.codex/local*
+.claude/local*
+
+# ==========================================
+# Archivos temporales de scripts
+# ==========================================
+*.bak
+*.swp
+*~

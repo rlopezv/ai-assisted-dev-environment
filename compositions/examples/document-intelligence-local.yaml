@@ -4,8 +4,13 @@ display_name: Local Document Intelligence Composition
 profile: custom-document-intelligence-engineer
 context: local-document-intelligence
 environment: local-dev-wsl-ollama-docker
-stack: stack-python
-policy: policy-local-first
+stack: python
+policy: local-first
+
+overrides:
+  runtime:
+    local_ai:
+      model: qwen2.5:7b
 
 outputs:
   - .vscode/settings.json
