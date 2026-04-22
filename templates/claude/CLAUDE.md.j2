@@ -1,0 +1,37 @@
+# Claude Code Working Context
+
+## Profile
+- ID: {{ profile.id }}
+- Name: {{ profile.display_name }}
+
+## Project
+- Name: {{ project.display_name or project.id }}
+- Type: {{ project.type }}
+- Summary: {{ project.summary }}
+
+## Claude focus
+{% for item in claude.focus %}
+- {{ item }}
+{% endfor %}
+
+## Constraints
+{% for item in claude.constraints %}
+- {{ item }}
+{% endfor %}
+
+## Policies
+{% for key, value in policies.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+
+## Frequent tasks
+{% for item in tasks.frequent %}
+- {{ item }}
+{% endfor %}
+
+## Operating rules
+- Reason across module boundaries before proposing structural changes.
+- Preserve stage separation across the pipeline.
+- Challenge unnecessary LLM usage.
+- Prefer explicit contracts and typed boundaries.
+- Surface edge cases, performance risks, and failure modes.

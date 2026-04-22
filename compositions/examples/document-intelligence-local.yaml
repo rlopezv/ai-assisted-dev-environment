@@ -1,0 +1,15 @@
+id: document-intelligence-local
+display_name: Local Document Intelligence Composition
+
+profile: custom-document-intelligence-engineer
+context: local-document-intelligence
+environment: local-dev-wsl-ollama-docker
+stack: stack-python
+policy: policy-local-first
+
+outputs:
+  - .vscode/settings.json
+  - .vscode/extensions.json
+  - .github/copilot-instructions.md
+  - .claude/CLAUDE.md
+  - .codex/config.toml

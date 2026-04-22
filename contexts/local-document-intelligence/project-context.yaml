@@ -1,0 +1,88 @@
+project:
+  id: local-document-intelligence
+  display_name: Local Document Intelligence Backend
+  type: greenfield
+  summary: >
+    Backend local para procesar y normalizar documentos digitalizados
+    (PDF, ZIP, RAR, 7z) mediante extracción determinista, OCR,
+    análisis visual y enriquecimiento semántico con LLM local (Ollama).
+
+stack:
+  language:
+    name: python
+    version: "3.11+"
+  libraries:
+    - pymupdf
+    - pypdf
+    - pillow
+    - rapidfuzz
+    - pydantic
+    - sqlite
+    - pytest
+  system_dependencies:
+    - tesseract-ocr
+    - 7z
+    - unrar
+  llm:
+    runtime: ollama
+    model: qwen2.5:7b
+    mode: local-only
+
+pipeline:
+  stages:
+    - id: ingestion
+      description: Recepción de archivos PDF y contenedores comprimidos
+    - id: archive_extraction
+      description: Descompresión y enumeración de archivos internos
+    - id: deterministic_extraction
+      description: Extracción de texto y estructura mediante PyMuPDF/pypdf
+    - id: ocr_fallback
+      description: OCR con Tesseract cuando no hay texto disponible
+    - id: image_analysis
+      description: Procesamiento de imágenes y páginas renderizadas
+    - id: normalization
+      description: Limpieza, estructuración y normalización del contenido
+    - id: classification
+      description: Clasificación de contenido y extracción de metadatos
+    - id: llm_enrichment
+      description: Enriquecimiento semántico mediante Ollama con outputs estructurados
+    - id: persistence
+      description: Persistencia en SQLite
+
+data_model:
+  entities:
+    - Document
+    - SourceAsset
+    - ArchiveEntry
+    - Page
+    - ExtractedText
+    - OCRResult
+    - ImageAsset
+    - Metadata
+    - ClassificationResult
+    - NormalizedContent
+    - ProcessingRun
+    - ProcessingIssue
+  rules:
+    - separate_raw_and_normalized_data
+    - enforce_pydantic_models
+    - version_llm_output_schemas
+    - track_data_provenance
+
+constraints:
+  execution:
+    - local-first
+    - no-external-apis
+    - offline-capable
+  processing:
+    - deterministic_before_llm
+    - ocr_only_when_needed
+    - minimize_llm_usage
+  robustness:
+    - handle_partial_failures
+    - idempotent_processing_when_possible
+    - log_processing_steps
+  safety:
+    - validate_input_files
+    - prevent_archive_path_traversal
+    - isolate_decompression

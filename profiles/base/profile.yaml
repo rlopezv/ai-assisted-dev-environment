@@ -1,0 +1,42 @@
+id: base
+display_name: Base Profile
+description: Reglas y capacidades mínimas compartidas por los perfiles AI Assisted
+
+capabilities:
+  repository_mapping: true
+  architecture_consistency: true
+  incremental_changes: true
+
+tools:
+  primary:
+    - copilot
+  secondary:
+    - claude_code
+    - codex_cli
+
+vscode:
+  extensions: []
+  settings:
+    editor.formatOnSave: true
+
+agents:
+  copilot:
+    enabled: true
+    focus:
+      - local-code-completion
+  claude_code:
+    enabled: true
+    autonomy: medium
+    focus:
+      - cross-file-reasoning
+  codex_cli:
+    enabled: true
+    approval_mode: manual-review
+    focus:
+      - structured-edits
+
+policies:
+  prefer_incremental_changes: true
+
+tasks:
+  frequent: []

@@ -1,0 +1,105 @@
+# Codex CLI — Configuración de perfiles
+# ~/.codex/config.toml  ó  [proyecto]/.codex/config.toml
+#
+# Uso:
+#   codex                          → perfil cloud por defecto (GPT-5)
+#   codex --profile local          → modelo local via Ollama
+#   codex --profile local-fast     → modelo local rápido (menor calidad)
+#   codex --profile anthropic      → Claude via API de Anthropic
+#   codex --oss                    → OSS via Ollama (modelo por defecto: gpt-oss-20b)
+
+# ── Modelo por defecto (cloud) ─────────────────────────────────────────────
+model = "gpt-5.4"
+model_provider = "openai"
+
+# ── Comportamiento del agente ──────────────────────────────────────────────
+# Modo de aprobación: "suggest" | "auto-edit" | "full-auto"
+# - suggest:    muestra cambios, requiere aprobación manual (recomendado para producción)
+# - auto-edit:  aplica ediciones automáticamente, pide confirmación para comandos shell
+# - full-auto:  totalmente autónomo (solo para entornos de desarrollo aislados)
+approval_mode = "auto-edit"
+
+# Contexto del proyecto (equivalente a CLAUDE.md para Claude Code)
+# Copilot también lo lee si está en .github/
+project_doc = ".claude/CLAUDE.md"
+
+# Wire API — IMPORTANTE: "responses" es obligatorio, no "chat"
+# OpenAI está eliminando Chat Completions de Codex
+wire_api = "responses"
+
+# ── Proveedor: Ollama local ────────────────────────────────────────────────
+[model_providers.ollama]
+name = "Ollama (local)"
+base_url = "http://localhost:11434/v1"
+wire_api = "responses"
+# No se necesita api_key para Ollama local
+
+# ── Proveedor: LM Studio local ────────────────────────────────────────────
+[model_providers.lmstudio]
+name = "LM Studio (local)"
+base_url = "http://localhost:1234/v1"
+wire_api = "responses"
+
+# ── Proveedor: Anthropic (Claude via API) ─────────────────────────────────
+[model_providers.anthropic]
+name = "Anthropic"
+base_url = "https://api.anthropic.com"
+env_key = "ANTHROPIC_API_KEY"
+wire_api = "responses"
+
+# ── Proveedor: Azure OpenAI ───────────────────────────────────────────────
+# Descomentar si se usa Azure
+# [model_providers.azure]
+# name = "Azure OpenAI"
+# base_url = "https://TU-RECURSO.openai.azure.com/openai/deployments/TU-DEPLOYMENT"
+# env_key = "AZURE_OPENAI_API_KEY"
+# wire_api = "responses"
+# query_params = { api-version = "2025-04-01-preview" }
+
+# ── Perfil: modelo local con Ollama (calidad alta) ────────────────────────
+# Recomendado: tareas con datos sensibles o sin internet
+# Modelos recomendados para 16GB VRAM: qwen3:14b, glm4-flash, gpt-oss:20b
+[profiles.local]
+model_provider = "ollama"
+model = "qwen3:14b"
+approval_mode = "auto-edit"
+
+# ── Perfil: modelo local rápido (menor calidad, mayor velocidad) ──────────
+[profiles.local-fast]
+model_provider = "ollama"
+model = "qwen3:7b"
+approval_mode = "auto-edit"
+
+# ── Perfil: GPT-OSS (modelo open source de OpenAI, recomendado para Codex) ─
+# Optimizado específicamente para el workflow de Codex CLI
+[profiles.oss]
+model_provider = "ollama"
+model = "gpt-oss:20b"
+approval_mode = "auto-edit"
+
+# ── Perfil: Claude via Anthropic API ──────────────────────────────────────
+[profiles.anthropic]
+model_provider = "anthropic"
+model = "claude-sonnet-4-6"
+approval_mode = "auto-edit"
+
+# ── Perfil: producción (máxima cautela) ───────────────────────────────────
+[profiles.production]
+model_provider = "openai"
+model = "gpt-5.4"
+approval_mode = "suggest"
+
+# ── Variables de entorno necesarias ───────────────────────────────────────
+# Añadir a .env.local o exportar en el shell:
+#
+# Para cloud (perfil por defecto):
+#   OPENAI_API_KEY=sk-...
+#
+# Para perfil anthropic:
+#   ANTHROPIC_API_KEY=sk-ant-...
+#
+# Para perfil local (sin API keys):
+#   Solo necesitas tener Ollama corriendo: ollama serve
+#
+# Para modo air-gapped completo:
+#   CODEX_OFFLINE=true  (junto con perfil local)

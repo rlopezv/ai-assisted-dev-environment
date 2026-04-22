@@ -1,0 +1,8 @@
+id: base
+display_name: Base Development Environment
+
+editor:
+  primary: vscode
+
+policies:
+  enforce_local_execution: false

@@ -1,0 +1,43 @@
+id: local-dev-wsl
+display_name: Local Development Environment (WSL2)
+
+host:
+  os: windows
+  requires:
+    - wsl2
+    - windows-terminal
+
+guest:
+  os: linux
+  distro: ubuntu-22.04
+
+editor:
+  primary: vscode
+  mode: remote-wsl
+  extensions:
+    - ms-vscode-remote.remote-wsl
+
+filesystem:
+  workspace_location: ~/workspace
+  avoid:
+    - /mnt/c
+
+shell:
+  default: bash
+
+dependencies:
+  system:
+    - python3.11
+    - python3.11-venv
+    - python3-pip
+    - build-essential
+    - git
+    - curl
+    - unzip
+    - p7zip-full
+    - unrar
+    - tesseract-ocr
+
+policies:
+  enforce_wsl_usage: true
+  forbid_native_windows_execution: true

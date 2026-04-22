@@ -1,0 +1,7 @@
+id: policy-local-first
+display_name: Local First
+
+rules:
+  no_external_apis: true
+  prefer_local_models: true
+  require_data_locality: true

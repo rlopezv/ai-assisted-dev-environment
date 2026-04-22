@@ -1,0 +1,64 @@
+id: fullstack-engineer
+display_name: Fullstack Engineer
+description: Desarrollo end-to-end en frontend, backend y capas de integración
+
+inherits:
+  - base
+  - stack-typescript
+
+capabilities:
+  cross_layer_navigation: true
+  api_contract_awareness: true
+  ui_state_reasoning: true
+  integration_testing: true
+
+tools:
+  primary:
+    - copilot
+    - claude_code
+  secondary:
+    - codex_cli
+
+vscode:
+  extensions:
+    - GitHub.copilot
+    - GitHub.copilot-chat
+    - dbaeumer.vscode-eslint
+    - esbenp.prettier-vscode
+    - ms-vscode.vscode-typescript-next
+    - bradlc.vscode-tailwindcss
+  settings:
+    editor.formatOnSave: true
+    editor.codeActionsOnSave:
+      source.fixAll.eslint: "explicit"
+
+agents:
+  copilot:
+    enabled: true
+    focus:
+      - component-generation
+      - typed-refactors
+      - inline-tests
+  claude_code:
+    enabled: true
+    autonomy: medium
+    focus:
+      - cross-file-debugging
+      - end-to-end-feature-work
+      - architecture-consistency
+  codex_cli:
+    enabled: true
+    approval_mode: auto-edit
+
+policies:
+  require_contract_checks: true
+  require_test_updates_when_api_changes: true
+  prefer_incremental_changes: true
+
+tasks:
+  frequent:
+    - implement_end_to_end_feature
+    - trace_front_to_back_bug
+    - align_api_and_ui_types
+    - add_integration_tests
+    - review_cross_layer_change

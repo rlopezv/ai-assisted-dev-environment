@@ -1,0 +1,119 @@
+id: custom-document-intelligence-engineer
+display_name: Custom Document Intelligence Engineer
+description: Backend local para procesamiento documental con OCR, normalización, clasificación y enriquecimiento estructurado con LLM local
+
+inherits:
+  - base
+  - stack-python
+  - policy-local-first
+
+capabilities:
+  repository_mapping: true
+  pipeline_reasoning: true
+  deterministic_extraction_awareness: true
+  ocr_fallback_design: true
+  structured_output_modeling: true
+  schema_driven_development: true
+  edge_case_detection: true
+  performance_risk_analysis: true
+
+tools:
+  primary:
+    - copilot
+    - claude_code
+  secondary:
+    - codex_cli
+
+runtime:
+  required_environment:
+    - linux
+    - wsl-compatible
+
+vscode:
+  extensions:
+    - ms-python.python
+    - ms-python.vscode-pylance
+    - github.copilot
+    - github.copilot-chat
+    - charliermarsh.ruff
+    - redhat.vscode-yaml
+    - tamasfe.even-better-toml
+  settings:
+    editor.formatOnSave: true
+    files.trimTrailingWhitespace: true
+    files.insertFinalNewline: true
+    python.testing.pytestEnabled: true
+    python.testing.unittestEnabled: false
+    python.testing.pytestArgs:
+      - tests
+    editor.codeActionsOnSave:
+      source.organizeImports: "explicit"
+
+agents:
+  copilot:
+    enabled: true
+    focus:
+      - pydantic-model-generation
+      - module-implementation
+      - typed-refactors
+      - inline-tests
+      - local-code-completion
+    constraints:
+      - prefer_deterministic_logic
+      - avoid_remote_services
+      - keep_changes_small_and_typed
+  claude_code:
+    enabled: true
+    autonomy: medium
+    focus:
+      - repository-mapping
+      - architecture-definition
+      - pipeline-design
+      - cross-file-debugging
+      - edge-case-analysis
+      - architecture-consistency
+      - technical-documentation
+    constraints:
+      - preserve_module_boundaries
+      - challenge_unnecessary_llm_usage
+      - prefer_explicit_contracts
+  codex_cli:
+    enabled: true
+    approval_mode: manual-review
+    focus:
+      - controlled-refactors
+      - multi-file-implementation
+      - repetitive-code-generation
+      - test-expansion
+    constraints:
+      - no_unbounded_repo_wide_changes
+      - only_after_architecture_is_clear
+      - preserve_typing_and_tests
+
+policies:
+  local_first_only: true
+  deterministic_before_llm: true
+  ocr_as_fallback: true
+  require_structured_outputs: true
+  require_schema_validation: true
+  require_provenance_tracking: true
+  prefer_incremental_changes: true
+  require_test_updates_when_interfaces_change: true
+
+tasks:
+  frequent:
+    - understand_repository_structure
+    - define_processing_pipeline
+    - implement_ingestion_module
+    - implement_archive_extraction
+    - implement_pdf_text_extraction
+    - implement_ocr_fallback
+    - implement_normalization
+    - implement_classification
+    - generate_pydantic_models
+    - integrate_ollama_structured_outputs
+    - write_unit_tests
+    - write_regression_tests
+    - detect_edge_cases
+    - review_performance_risks
+    - write_technical_documentation

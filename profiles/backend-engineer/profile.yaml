@@ -1,0 +1,62 @@
+id: backend-engineer
+display_name: Backend Engineer
+description: Desarrollo backend, APIs, integración y debugging multiarchivo
+
+inherits:
+  - base
+  - stack-python
+
+capabilities:
+  api_contract_awareness: true
+  service_boundary_reasoning: true
+  integration_testing: true
+
+tools:
+  primary:
+    - copilot
+    - claude_code
+  secondary:
+    - codex_cli
+
+vscode:
+  extensions:
+    - ms-python.python
+    - ms-python.vscode-pylance
+    - github.copilot
+    - github.copilot-chat
+    - charliermarsh.ruff
+  settings:
+    python.testing.pytestEnabled: true
+    python.testing.unittestEnabled: false
+
+agents:
+  copilot:
+    enabled: true
+    focus:
+      - module-implementation
+      - typed-refactors
+      - inline-tests
+  claude_code:
+    enabled: true
+    autonomy: medium
+    focus:
+      - architecture-definition
+      - cross-file-debugging
+      - architecture-consistency
+  codex_cli:
+    enabled: true
+    approval_mode: manual-review
+    focus:
+      - controlled-refactors
+      - test-expansion
+
+policies:
+  require_test_updates_when_interfaces_change: true
+  prefer_incremental_changes: true
+
+tasks:
+  frequent:
+    - implement_backend_feature
+    - trace_cross_file_bug
+    - add_integration_tests
+    - review_service_change

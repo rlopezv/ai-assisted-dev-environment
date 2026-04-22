@@ -1,0 +1,27 @@
+model = "gpt-5-codex"
+approval_mode = "{{ codex.approval_mode or 'manual-review' }}"
+
+[project]
+profile_id = "{{ profile.id }}"
+project_name = "{{ project.display_name or project.id }}"
+project_type = "{{ project.type }}"
+
+[policies]
+{% for key, value in policies.items() %}
+{{ key }} = {{ value | tojson }}
+{% endfor %}
+
+[codex]
+enabled = {{ "true" if codex.enabled else "false" }}
+
+focus = [
+{% for item in codex.focus %}
+  "{{ item }}"{% if not loop.last %},{% endif %}
+{% endfor %}
+]
+
+constraints = [
+{% for item in codex.constraints %}
+  "{{ item }}"{% if not loop.last %},{% endif %}
+{% endfor %}
+]

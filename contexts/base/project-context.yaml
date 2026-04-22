@@ -1,0 +1,9 @@
+project:
+  id: base
+  display_name: Base Project Context
+  type: generic
+
+constraints:
+  execution: []
+  processing: []
+  robustness: []

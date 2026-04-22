@@ -1,0 +1,37 @@
+# Copilot Instructions
+
+## Profile
+- ID: {{ profile.id }}
+- Name: {{ profile.display_name }}
+- Description: {{ profile.description }}
+
+## Project
+- Name: {{ project.display_name or project.id }}
+- Type: {{ project.type }}
+- Summary: {{ project.summary }}
+
+## Working principles
+{% for key, value in policies.items() %}
+- {{ key }}: {{ value }}
+{% endfor %}
+
+## Copilot focus
+{% for item in copilot.focus %}
+- {{ item }}
+{% endfor %}
+
+## Constraints
+{% for item in copilot.constraints %}
+- {{ item }}
+{% endfor %}
+
+## Frequent tasks
+{% for item in tasks.frequent %}
+- {{ item }}
+{% endfor %}
+
+## Guidance
+- Prefer deterministic logic before LLM-based logic.
+- Keep changes small, typed, and testable.
+- Do not introduce remote services or cloud APIs.
+- Update tests when changing interfaces, schemas, or contracts.

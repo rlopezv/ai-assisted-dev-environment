@@ -1,0 +1,11 @@
+id: stack-python
+display_name: Python Stack
+
+language:
+  name: python
+  version: "3.11+"
+
+tooling:
+  testing: pytest
+  typing: pydantic
+  linting: ruff

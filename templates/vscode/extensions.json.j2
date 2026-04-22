@@ -1,0 +1,20 @@
+{
+  "recommendations": [
+    {% set extensions = [] %}
+    {% if vscode.extensions is mapping %}
+      {% for ext in vscode.extensions.required %}
+        {% set _ = extensions.append(ext) %}
+      {% endfor %}
+      {% for ext in vscode.extensions.optional %}
+        {% set _ = extensions.append(ext) %}
+      {% endfor %}
+    {% else %}
+      {% for ext in vscode.extensions %}
+        {% set _ = extensions.append(ext) %}
+      {% endfor %}
+    {% endif %}
+    {% for ext in extensions %}
+    "{{ ext }}"{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
