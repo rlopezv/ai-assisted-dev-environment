@@ -1,44 +1,137 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Assisted Profile Definition",
+  "description": "Schema for AI-assisted working profiles defining agent behavior, tooling and development patterns.",
   "type": "object",
   "required": [
     "id",
-    "display_name",
-    "description"
+    "display_name"
   ],
   "properties": {
     "id": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable profile identifier."
     },
     "display_name": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable profile name."
     },
     "description": {
-      "type": "string"
+      "type": "string",
+      "description": "Optional long-form description of the profile."
     },
     "inherits": {
       "type": "array",
+      "description": "Optional list of base profiles to inherit from.",
       "items": {
         "type": "string"
-      }
+      },
+      "default": []
     },
     "capabilities": {
-      "type": "object"
+      "type": "object",
+      "description": "Declared capabilities enabled by this profile.",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "default": {}
     },
     "tools": {
-      "type": "object"
+      "type": "object",
+      "description": "Tooling preferences for the profile.",
+      "properties": {
+        "primary": {
+          "type": "array",
+          "description": "Primary tools expected to be used by default.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "secondary": {
+          "type": "array",
+          "description": "Secondary or fallback tools.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
     },
     "vscode": {
-      "type": "object"
+      "type": "object",
+      "description": "VS Code configuration associated with the profile.",
+      "properties": {
+        "extensions": {
+          "type": "array",
+          "description": "Recommended VS Code extensions for this profile.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "settings": {
+          "type": "object",
+          "description": "VS Code settings to apply.",
+          "additionalProperties": true,
+          "default": {}
+        }
+      },
+      "additionalProperties": true
     },
     "agents": {
-      "type": "object"
+      "type": "object",
+      "description": "AI agents configuration and behavior tuning.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "Whether the agent is enabled in this profile."
+          },
+          "autonomy": {
+            "type": "string",
+            "description": "Autonomy level for the agent (e.g. low, medium, high)."
+          },
+          "focus": {
+            "type": "array",
+            "description": "List of focus areas or responsibilities for the agent.",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          }
+        },
+        "additionalProperties": true
+      }
     },
     "policies": {
-      "type": "object"
+      "type": "object",
+      "description": "Development policies enforced by this profile.",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "default": {}
     },
     "tasks": {
-      "type": "object"
+      "type": "object",
+      "description": "Common tasks performed under this profile.",
+      "properties": {
+        "frequent": {
+          "type": "array",
+          "description": "Frequently executed tasks.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
     }
-  }
+  },
+  "additionalProperties": true
 }

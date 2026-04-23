@@ -1,4 +1,71 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object"
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Assisted Composition Definition",
+  "description": "Schema for high-level environment compositions used by ai-assisted-dev-environments.",
+  "type": "object",
+  "required": [
+    "profile",
+    "context",
+    "environment"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable composition identifier."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable composition name."
+    },
+    "profile": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Profile folder name to compose."
+    },
+    "context": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Project context folder name to compose."
+    },
+    "environment": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Environment folder name to compose."
+    },
+    "stack": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional stack folder name to compose."
+    },
+    "policy": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional policy folder name to compose."
+    },
+    "overrides": {
+      "type": "object",
+      "description": "Inline overrides applied after environment, stack and policy resolution.",
+      "additionalProperties": true,
+      "default": {}
+    },
+    "outputs": {
+      "type": "array",
+      "description": "Artifacts to generate from this composition.",
+      "items": {
+        "type": "string",
+        "enum": [
+          ".vscode/settings.json",
+          ".vscode/extensions.json",
+          ".github/copilot-instructions.md",
+          ".claude/CLAUDE.md",
+          ".codex/config.toml"
+        ]
+      },
+      "uniqueItems": true,
+      "default": []
+    }
+  },
+  "additionalProperties": true
 }

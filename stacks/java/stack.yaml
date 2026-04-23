@@ -1,0 +1,28 @@
+id: stack-java
+display_name: Java / JVM Stack
+
+language:
+  name: java
+  version: "17+"
+
+setup:
+  backend: java
+  install_script: install-java-base.sh
+  create_project_env: false
+
+developer_runtime:
+  language: java
+  build_tool: maven
+  jdk_distribution: temurin
+  jdk_version: "17"
+
+tooling:
+  testing: junit
+  linting: checkstyle
+  formatting: google-java-format
+
+vscode:
+  extensions:
+    - redhat.java
+    - vscjava.vscode-java-pack
+    - vscjava.vscode-java-test

@@ -1,4 +1,331 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object"
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AI Assisted Environment Definition",
+  "description": "Schema for runtime and workstation environment definitions used by ai-assisted-dev-environments.",
+  "type": "object",
+  "required": [
+    "id",
+    "display_name"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable environment identifier. It may differ from the folder name, although keeping them aligned is recommended."
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Human-readable environment name shown in documentation and tooling."
+    },
+    "description": {
+      "type": "string",
+      "description": "Optional long-form description of the environment."
+    },
+    "inherits": {
+      "type": "array",
+      "description": "Optional list of inherited base environments or overlays.",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "host": {
+      "type": "object",
+      "description": "Host operating system and host-level requirements.",
+      "properties": {
+        "os": {
+          "type": "string",
+          "description": "Host operating system."
+        },
+        "requires": {
+          "type": "array",
+          "description": "Required host-level tools or capabilities.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "guest": {
+      "type": "object",
+      "description": "Guest or inner runtime environment, such as WSL Linux.",
+      "properties": {
+        "os": {
+          "type": "string",
+          "description": "Guest operating system."
+        },
+        "distro": {
+          "type": "string",
+          "description": "Guest distribution, when relevant."
+        },
+        "execution_mode": {
+          "type": "string",
+          "description": "Execution mode used by the guest environment (e.g. wsl2, container, native)."
+        }
+      },
+      "additionalProperties": true
+    },
+    "editor": {
+      "type": "object",
+      "description": "Editor integration and editor-specific recommendations.",
+      "properties": {
+        "primary": {
+          "type": "string",
+          "description": "Primary editor for this environment."
+        },
+        "mode": {
+          "type": "string",
+          "description": "Editor operating mode (e.g. remote-wsl, local, remote-container)."
+        },
+        "extensions": {
+          "type": "array",
+          "description": "Recommended editor extensions for the environment.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "workspace": {
+      "type": "object",
+      "description": "Workspace location and file-system usage recommendations.",
+      "properties": {
+        "location": {
+          "type": "string",
+          "description": "Recommended workspace root location."
+        },
+        "recommendations": {
+          "type": "array",
+          "description": "Operational recommendations for working with the workspace.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "shell": {
+      "type": "object",
+      "description": "Shell preferences for the development environment.",
+      "properties": {
+        "default": {
+          "type": "string",
+          "description": "Default interactive shell."
+        }
+      },
+      "additionalProperties": true
+    },
+    "runtime": {
+      "type": "object",
+      "description": "Primary development runtime and local AI runtime settings.",
+      "properties": {
+        "development": {
+          "type": "object",
+          "description": "Main development runtime configuration.",
+          "properties": {
+            "location": {
+              "type": "string",
+              "description": "Where development tooling is expected to run."
+            },
+            "python": {
+              "type": "object",
+              "description": "Optional Python runtime details used by the environment or its tooling.",
+              "properties": {
+                "version": {
+                  "type": "string",
+                  "description": "Expected Python version or version range."
+                },
+                "venv": {
+                  "type": "string",
+                  "description": "Default local virtual environment directory."
+                }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "local_ai": {
+          "type": "object",
+          "description": "Local AI runtime configuration, typically for Ollama or similar services.",
+          "properties": {
+            "provider": {
+              "type": "string",
+              "description": "Local AI runtime provider."
+            },
+            "execution": {
+              "type": "string",
+              "description": "Execution mode for the local AI runtime (e.g. docker, native)."
+            },
+            "endpoint": {
+              "type": "string",
+              "description": "Base URL or endpoint used to access the local AI runtime."
+            },
+            "model": {
+              "type": "string",
+              "description": "Default local AI model."
+            },
+            "persistent_volume": {
+              "type": "string",
+              "description": "Persistent volume or storage location for local AI data."
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "docker": {
+      "type": "object",
+      "description": "Docker-related requirements and container configuration.",
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether Docker is required by this environment."
+        },
+        "integration": {
+          "type": "object",
+          "description": "Docker integration settings.",
+          "properties": {
+            "with_wsl": {
+              "type": "boolean",
+              "default": false,
+              "description": "Whether Docker is expected to be integrated with WSL."
+            }
+          },
+          "additionalProperties": true
+        },
+        "containers": {
+          "type": "object",
+          "description": "Named container definitions used by the environment.",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Logical or runtime name of the container."
+              },
+              "image": {
+                "type": "string",
+                "description": "Container image reference."
+              },
+              "port": {
+                "type": [
+                  "integer",
+                  "string"
+                ],
+                "description": "Exposed service port."
+              },
+              "volume": {
+                "type": "string",
+                "description": "Persistent volume used by the container."
+              },
+              "restart": {
+                "type": "string",
+                "description": "Restart policy for the container."
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "system_dependencies": {
+      "type": "object",
+      "description": "System-level packages or tools required by the environment.",
+      "properties": {
+        "required": {
+          "type": "array",
+          "description": "Required system dependencies.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "optional": {
+          "type": "array",
+          "description": "Optional but recommended system dependencies.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "cli_tools": {
+      "type": "object",
+      "description": "CLI tools expected to be available in the environment.",
+      "properties": {
+        "required": {
+          "type": "array",
+          "description": "Required CLI tools.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "optional": {
+          "type": "array",
+          "description": "Optional CLI tools.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "policies": {
+      "type": "object",
+      "description": "Operational policies or expectations for the environment.",
+      "properties": {
+        "enforce_wsl_usage": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the environment requires execution inside WSL."
+        },
+        "prefer_linux_filesystem_workspace": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether repositories should preferably live inside the Linux filesystem."
+        },
+        "keep_llm_runtime_isolated": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether the local LLM runtime should remain isolated from the main development runtime."
+        },
+        "forbid_native_windows_execution_for_cli_agents": {
+          "type": "boolean",
+          "default": false,
+          "description": "Whether CLI agents are expected to run inside Linux/WSL rather than natively on Windows."
+        }
+      },
+      "additionalProperties": true
+    },
+    "validation": {
+      "type": "object",
+      "description": "Validation checks associated with the environment.",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "description": "Named validation checks expected to be verified by doctor scripts or similar tooling.",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
 }

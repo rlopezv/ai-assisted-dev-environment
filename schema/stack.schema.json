@@ -1,0 +1,145 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "AI Assisted Stack Definition",
+    "description": "Schema for reusable technical stack definitions used by ai-assisted-dev-environments.",
+    "type": "object",
+    "required": [
+        "id",
+        "display_name",
+        "language",
+        "setup"
+    ],
+    "properties": {
+        "id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Stable stack identifier. It may differ from the folder name, although keeping them aligned is recommended."
+        },
+        "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Human-readable stack name shown in documentation and tooling."
+        },
+        "language": {
+            "type": "object",
+            "description": "Primary language metadata for the stack.",
+            "required": [
+                "name",
+                "version"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Primary language name for the target project (e.g. python, typescript, java)."
+                },
+                "version": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Target language version or version range for the project."
+                }
+            },
+            "additionalProperties": true
+        },
+        "setup": {
+            "type": "object",
+            "description": "Setup metadata used by setup.sh to dispatch the correct installer and bootstrap flow.",
+            "required": [
+                "backend",
+                "install_script",
+                "create_project_env"
+            ],
+            "properties": {
+                "backend": {
+                    "type": "string",
+                    "enum": [
+                        "python",
+                        "node",
+                        "java",
+                        "go",
+                        "dotnet",
+                        "rust"
+                    ],
+                    "description": "Setup backend used by the bootstrap process."
+                },
+                "install_script": {
+                    "type": "string",
+                    "pattern": "^[a-zA-Z0-9._-]+\\.sh$",
+                    "description": "Installer script file name located under scripts/install/."
+                },
+                "create_project_env": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Whether the stack typically requires creating a project-local runtime environment (for example .venv in Python)."
+                }
+            },
+            "additionalProperties": true
+        },
+        "developer_runtime": {
+            "type": "object",
+            "description": "Runtime conventions for day-to-day development. All fields are optional and stack-specific.",
+            "properties": {
+                "language": {
+                    "type": "string",
+                    "description": "Effective runtime language used during development."
+                },
+                "package_manager": {
+                    "type": "string",
+                    "description": "Primary package manager for the target project (e.g. pip, npm)."
+                },
+                "version_manager": {
+                    "type": "string",
+                    "description": "Optional runtime version manager specific to the stack (e.g. pyenv, nvm, sdkman)."
+                },
+                "local_env_dir": {
+                    "type": "string",
+                    "description": "Optional local environment directory used by the stack (e.g. .venv)."
+                },
+                "build_tool": {
+                    "type": "string",
+                    "description": "Optional build tool used by the stack (e.g. maven, gradle, npm)."
+                }
+            },
+            "additionalProperties": true
+        },
+        "tooling": {
+            "type": "object",
+            "description": "Preferred tooling conventions for the target stack.",
+            "properties": {
+                "testing": {
+                    "type": "string",
+                    "description": "Default testing tool or framework."
+                },
+                "typing": {
+                    "type": "string",
+                    "description": "Default typing or schema tool, when relevant."
+                },
+                "linting": {
+                    "type": "string",
+                    "description": "Default linting tool."
+                },
+                "formatting": {
+                    "type": "string",
+                    "description": "Default formatting tool."
+                }
+            },
+            "additionalProperties": true
+        },
+        "vscode": {
+            "type": "object",
+            "description": "VS Code recommendations associated with the stack.",
+            "properties": {
+                "extensions": {
+                    "type": "array",
+                    "description": "Recommended VS Code extensions for this stack.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": []
+                }
+            },
+            "additionalProperties": true
+        }
+    },
+    "additionalProperties": true
+}

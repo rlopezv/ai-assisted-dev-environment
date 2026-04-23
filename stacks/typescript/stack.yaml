@@ -1,0 +1,28 @@
+id: stack-typescript
+display_name: TypeScript / JavaScript Stack
+
+language:
+  name: typescript
+  version: "5+"
+
+setup:
+  backend: node
+  install_script: install-node-base.sh
+  create_project_env: false
+
+developer_runtime:
+  language: node
+  package_manager: npm
+  version_manager: nvm
+  default_node_version: "20"
+
+tooling:
+  testing: vitest
+  linting: eslint
+  formatting: prettier
+
+vscode:
+  extensions:
+    - dbaeumer.vscode-eslint
+    - esbenp.prettier-vscode
+    - ms-vscode.vscode-typescript-next
