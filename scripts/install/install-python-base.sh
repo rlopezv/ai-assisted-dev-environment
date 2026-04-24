@@ -1,4 +1,27 @@
 #!/usr/bin/env bash
+#
+# install-python-base.sh
+#
+# Installer de stack para proyectos Python.
+#
+# Responsabilidades:
+# - verificar disponibilidad de Python
+# - crear un entorno virtual local de proyecto
+# - actualizar herramientas base de packaging
+#
+# Variables soportadas:
+# - PYTHON_BIN: binario Python a usar. Default: python3
+# - VENV_DIR: directorio del entorno virtual. Default: .venv
+#
+# Uso directo:
+#   VENV_DIR=.venv ./scripts/install/install-python-base.sh
+#
+# Uso desde setup.sh:
+#   Se invoca mediante STACK_INSTALL_SCRIPT cuando:
+#   setup.backend=python
+#   setup.create_project_env=true
+#
+
 set -euo pipefail
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -26,6 +49,7 @@ if [ -d "${VENV_DIR}" ]; then
 fi
 
 print_info "Creando entorno virtual en ${VENV_DIR}..."
+
 if "${PYTHON_BIN}" -m venv "${VENV_DIR}"; then
   print_ok "Entorno virtual creado"
 else
@@ -36,6 +60,8 @@ fi
 
 # shellcheck disable=SC1090
 source "${VENV_DIR}/bin/activate"
+
 python --version
 pip install --upgrade pip setuptools wheel
+
 print_ok "pip actualizado en ${VENV_DIR}"

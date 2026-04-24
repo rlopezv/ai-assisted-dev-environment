@@ -5,6 +5,16 @@ language:
   name: python
   version: "3.11+"
 
+setup:
+  backend: python
+  install_script: install-python-base.sh
+  create_project_env: true
+
+developer_runtime:
+  language: python
+  package_manager: pip
+  local_env_dir: .venv
+
 tooling:
   testing: pytest
   typing: pydantic

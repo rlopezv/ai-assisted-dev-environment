@@ -1,4 +1,33 @@
 #!/usr/bin/env python3
+"""
+read_environment.py
+
+Lee un environment o resolved-environment.yaml y expone valores concretos
+o variables de entorno exportables para scripts de shell.
+
+Responsabilidades:
+- cargar YAML de entorno
+- leer claves anidadas mediante dot notation
+- exportar variables normalizadas para setup.sh y scripts auxiliares
+
+Uso:
+    python3 scripts/read_environment.py --file .generated/resolved-environment.yaml --export
+
+    python3 scripts/read_environment.py \
+        --file .generated/resolved-environment.yaml \
+        --get runtime.local_ai.model
+
+Opciones:
+    --file
+        Ruta al environment.yaml o resolved-environment.yaml.
+
+    --get
+        Clave anidada a recuperar (puede repetirse).
+
+    --export
+        Imprime un bloque de `export KEY='value'` para ser consumido desde shell.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -9,14 +38,25 @@ import yaml
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
+    """
+    Carga un fichero YAML y asegura que el contenido es un objeto.
+    """
     with path.open("r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
+
     if not isinstance(data, dict):
         raise ValueError("environment.yaml must contain a YAML object")
+
     return data
 
 
 def get_nested(data: dict[str, Any], dotted: str, default: Any = "") -> Any:
+    """
+    Recupera una clave anidada usando notación con puntos.
+
+    Ejemplo:
+        get_nested(data, "runtime.local_ai.model")
+    """
     current: Any = data
     for part in dotted.split("."):
         if not isinstance(current, dict) or part not in current:
@@ -26,18 +66,43 @@ def get_nested(data: dict[str, Any], dotted: str, default: Any = "") -> Any:
 
 
 def shell_escape(value: Any) -> str:
+    """
+    Escapa un valor para exportarlo de forma segura en shell.
+
+    Los booleanos se convierten a 'true' / 'false' para facilitar consumo
+    desde bash.
+    """
     if isinstance(value, bool):
         text = "true" if value else "false"
     else:
         text = str(value)
+
     return "'" + text.replace("'", "'\"'\"'") + "'"
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--file", required=True)
-    parser.add_argument("--get", action="append", default=[])
-    parser.add_argument("--export", action="store_true")
+    """
+    Punto de entrada principal del lector de entornos.
+    """
+    parser = argparse.ArgumentParser(
+        description="Read values from an environment/resolved-environment YAML."
+    )
+    parser.add_argument(
+        "--file",
+        required=True,
+        help="Path to the environment.yaml or resolved-environment.yaml file.",
+    )
+    parser.add_argument(
+        "--get",
+        action="append",
+        default=[],
+        help="Nested key to read using dot notation. Can be repeated.",
+    )
+    parser.add_argument(
+        "--export",
+        action="store_true",
+        help="Print shell exports for setup.sh consumption.",
+    )
     args = parser.parse_args()
 
     data = load_yaml(Path(args.file))
@@ -86,6 +151,12 @@ def main() -> None:
             ),
             "POLICY_FORBID_NATIVE_WINDOWS_EXECUTION_FOR_CLI_AGENTS": get_nested(
                 data, "policies.forbid_native_windows_execution_for_cli_agents", True
+            ),
+            # Stack setup contract (from resolved-environment.yaml)
+            "STACK_SETUP_BACKEND": get_nested(data, "setup.backend", ""),
+            "STACK_INSTALL_SCRIPT": get_nested(data, "setup.install_script", ""),
+            "STACK_CREATE_PROJECT_ENV": get_nested(
+                data, "setup.create_project_env", False
             ),
         }
 

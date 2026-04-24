@@ -1,0 +1,142 @@
+id: local-dev-wsl-ollama-docker
+display_name: Local Development on WSL with Ollama in Docker
+editor:
+  primary: vscode
+  mode: remote-wsl
+  extensions:
+  - ms-vscode-remote.remote-wsl
+policies:
+  enforce_local_execution: false
+  enforce_wsl_usage: true
+  prefer_linux_filesystem_workspace: true
+  keep_llm_runtime_isolated: true
+  forbid_native_windows_execution_for_cli_agents: true
+description: 'Windows host with WSL2 Ubuntu as the primary development runtime, VS
+  Code Remote-WSL as the editor integration, and Ollama isolated in Docker as a local
+  LLM service.
+
+  '
+inherits:
+- base
+host:
+  os: windows
+  requires:
+  - wsl2
+  - docker-desktop
+  - vscode
+  - windows-terminal
+guest:
+  os: linux
+  distro: ubuntu-22.04
+  execution_mode: wsl2
+workspace:
+  location: ~/workspace
+  recommendations:
+  - keep repositories inside the Linux filesystem
+  - avoid /mnt/c for active development
+  - use VS Code from Remote-WSL, not from Windows filesystem
+shell:
+  default: bash
+runtime:
+  development:
+    location: wsl
+    python:
+      version: 3.10+
+      venv: .venv
+  local_ai:
+    provider: ollama
+    execution: docker
+    endpoint: http://localhost:11434
+    model: qwen2.5:7b
+    persistent_volume: ollama-data
+docker:
+  required: true
+  integration:
+    with_wsl: true
+  containers:
+    ollama:
+      name: ollama
+      image: ollama/ollama:latest
+      port: 11434
+      volume: ollama-data
+      restart: unless-stopped
+system_dependencies:
+  required:
+  - python3
+  - python3-venv
+  - python3-pip
+  - git
+  - curl
+  - unzip
+  - p7zip-full
+  - unrar
+  - tesseract-ocr
+  optional:
+  - make
+  - jq
+  - tree
+cli_tools:
+  required:
+  - claude
+  - codex
+  optional:
+  - ruff
+  - mypy
+  - pytest
+validation:
+  checks:
+  - running_inside_wsl
+  - workspace_on_linux_fs
+  - python_available
+  - docker_available
+  - docker_reachable
+  - ollama_container_running
+  - ollama_endpoint_reachable
+  - required_model_available
+  - tesseract_available
+  - sevenzip_available
+  - unrar_available
+  - claude_cli_available
+  - codex_cli_available
+_meta:
+  name: local-dev-wsl-ollama-docker
+  path: environments/local-dev-wsl-ollama-docker/environment.yaml
+  type: environment
+rules:
+  no_external_apis: true
+  prefer_local_models: true
+  require_data_locality: true
+language:
+  name: python
+  version: 3.11+
+setup:
+  backend: python
+  install_script: install-python-base.sh
+  create_project_env: true
+developer_runtime:
+  language: python
+  package_manager: pip
+  local_env_dir: .venv
+tooling:
+  testing: pytest
+  typing: pydantic
+  linting: ruff
+_profile:
+  name: custom-document-intelligence-engineer
+_context:
+  name: local-document-intelligence
+_composition:
+  path: /home/ramon/ai-assisted-dev-environment/compositions/examples/document-intelligence-local.yaml
+  id: document-intelligence-local
+  display_name: Local Document Intelligence Composition
+  profile: custom-document-intelligence-engineer
+  context: local-document-intelligence
+  environment: local-dev-wsl-ollama-docker
+  stack: python
+  policy: local-first
+  outputs:
+  - .vscode/settings.json
+  - .vscode/extensions.json
+  - .github/copilot-instructions.md
+  - .claude/CLAUDE.md
+  - .codex/config.toml

@@ -204,3 +204,46 @@ Alternativas consideradas:
 * implementar `validate.py` como primer entregable del plan
 * validar contra schemas y referencias cruzadas mínimas
 * usar este ADR como orden de referencia para la evolución del repositorio
+
+## Estado de implementación
+
+El plan definido en este ADR ha sido ejecutado de forma progresiva.
+
+Estado actual:
+
+### 1. validate.py
+✔ Implementado  
+✔ Validación de schemas y referencias cruzadas operativa  
+
+### 2. Resolución (resolve_composition.py)
+✔ Implementado  
+✔ Generación de `resolved-environment.yaml` estable  
+✔ Uso como fuente de verdad consolidado  
+
+### 3. Setup (setup.sh)
+✔ Implementado  
+✔ Orquestador puro sin lógica de resolución  
+✔ Consumo exclusivo del resolved  
+
+### 4. Dispatcher por stack
+✔ Implementado  
+✔ Uso de `setup.backend` y `setup.install_script`  
+✔ Delegación en scripts `install-<stack>-base.sh`  
+
+Estado por stack:
+
+- python → soporte completo
+- typescript/node → soporte parcial (validación + instalación básica)
+- java → placeholder con validación diagnóstica
+
+Validación:
+
+- ejecución end-to-end completada:
+  - validate → resolve → setup → doctor
+- entorno real verificado en WSL + Docker + Ollama
+
+Limitaciones abiertas:
+
+- installers incompletos para stacks no-Python
+- no existe aún generación automática (`generate.py`) completamente alineada
+- no se usa todavía `validation.checks` como fuente de verdad en doctor.sh

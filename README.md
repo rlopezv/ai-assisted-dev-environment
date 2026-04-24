@@ -31,7 +31,7 @@ templates/
 scripts/
 schema/
 legacy-toolkit/
-````
+```
 
 ---
 
